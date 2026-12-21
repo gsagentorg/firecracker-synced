@@ -1,5 +1,16 @@
 <template>
   <ui-menu @player-manage-click="showPlayersManageDialog = true" @click="onMenuClick"/>
+  <div class="sync-bar" v-if="syncAvailable">
+    <template v-if="syncStatus === 'anonymous' || syncStatus === 'error'">
+      <el-button size="small" @click="onSyncLogin">登录同步</el-button>
+      <span class="sync-error" v-if="syncError">{{ syncError }}</span>
+    </template>
+    <template v-else-if="syncStatus === 'ready'">
+      <el-tag size="small" type="success">同步中</el-tag>
+      <el-button size="small" @click="onSyncLogout">退出</el-button>
+    </template>
+    <el-tag v-else size="small">同步连接中…</el-tag>
+  </div>
   <transition name="blessing-container">
     <div class="blessing-container" v-if="playerGameData && playerGameData.blessing.visible">
       <div>
@@ -35,6 +46,7 @@ import Login from './login.vue'
 import useAuthenticationStore from '../store/authentication.ts'
 import useRoomStore from '../store/room.ts'
 import {resetStrands as apiResetStrands} from '../api/room.ts'
+import {syncStatus, syncError, syncConfigured, loginSync, logoutSync} from '../static/sync.ts'
 import LoadingController from '../utils/loading-controller.ts'
 import firecrackerBoomAudio from '../assets/firecracker-boom-normal.mp3'
 
@@ -42,6 +54,16 @@ const authenticationStore = useAuthenticationStore()
 const {authenticated} = storeToRefs(authenticationStore)
 const roomStore = useRoomStore()
 const {connectionStatus, playerGameData} = storeToRefs(roomStore)
+
+const syncAvailable = syncConfigured()
+
+const onSyncLogin = () => {
+  void loginSync()
+}
+
+const onSyncLogout = () => {
+  void logoutSync()
+}
 
 const showPlayersManageDialog = ref(false)
 const showShareDialog = ref(false)
@@ -161,5 +183,24 @@ watch(loading, (value) => {
 .blessing-container-leave-to {
   top: -100px;
   opacity: 0;
+}
+
+.sync-bar {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sync-error {
+  font-size: 12px;
+  color: #d42727;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

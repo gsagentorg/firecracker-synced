@@ -5,6 +5,11 @@
         <el-button :icon="RefreshIcon" v-if="!sorting" @click="fetchPlayers">刷新</el-button>
         <el-button :icon="RefreshIcon" v-if="!sorting" @click="resetPlayerNumbers">重置编号</el-button>
         <el-button :icon="SortIcon" v-if="!sorting" @click="startSorting">排序</el-button>
+        <el-popconfirm v-if="!sorting" title="清空玩家列表，在线设备会自动重新登记；已关闭的不会回来。" confirm-button-text="确定" cancel-button-text="取消" @confirm="resetRoster">
+          <template #reference>
+            <el-button>全员重注册</el-button>
+          </template>
+        </el-popconfirm>
         <el-button v-if="sorting" @click="cancelSorting">取消</el-button>
         <el-button type="success" v-if="sorting" @click="commitSorting">确定</el-button>
       </div>
@@ -54,7 +59,8 @@ import {
   getPlayers as apiGetPlayers,
   removePlayer as apiRemovePlayer,
   sortPlayers as apiSortPlayers,
-  resetPlayerNumbers as apiResetPlayerNumbers
+  resetPlayerNumbers as apiResetPlayerNumbers,
+  resetRoster as apiResetRoster
 } from '../api/room.ts'
 import LoadingController from '../utils/loading-controller.ts'
 import {PlayerDto} from '../model.ts'
@@ -79,6 +85,14 @@ const fetchPlayers = () => {
 onMounted(() => {
   fetchPlayers()
 })
+
+const resetRoster = () => {
+  loadingController.exec(() => apiResetRoster()).then(() => {
+    window.setTimeout(fetchPlayers, 2000)
+  }).catch(() => {
+    window.setTimeout(fetchPlayers, 2000)
+  })
+}
 
 const removePlayer = (playerId: string) => {
   loadingController.exec(() => apiRemovePlayer(playerId)).then(() => {

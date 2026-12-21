@@ -46,6 +46,11 @@ const resetStrands = () => {
     return Promise.resolve(ok<void>(undefined))
 }
 
+const resetRoster = () => {
+    roomEngine.resetRoster()
+    return Promise.resolve(ok<void>(undefined))
+}
+
 type SocketStatus = 'initial' | 'connecting' | 'connected' | 'disconnecting' | 'disconnected'
 
 /**
@@ -123,6 +128,7 @@ export {
     resetPlayerNumbers,
     igniteStrands,
     resetStrands,
+    resetRoster,
     Socket
 }
 
