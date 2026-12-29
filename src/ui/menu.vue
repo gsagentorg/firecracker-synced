@@ -118,6 +118,21 @@
               <footer class="popover_help-footer">
                 <el-button size="small" @click="popoverHelpStep = 0">关闭</el-button>
                 <el-button type="info" size="small" @click="popoverHelpStep--">上一个</el-button>
+                <el-button type="primary" size="small" @click="popoverHelpStep++">下一个</el-button>
+              </footer>
+            </template>
+          </el-popover>
+        </div>
+        <div class="item">
+          <el-popover placement="left" :width="250" :visible="!collapsed && popoverHelpStep === 9">
+            <template #reference>
+              <el-button :icon="MagicStickIcon" circle @click="emit('click', 'customFirecracker')"/>
+            </template>
+            <template #default>
+              <div>自定义鞭炮（体积、密度、TNT 当量与外观）</div>
+              <footer class="popover_help-footer">
+                <el-button size="small" @click="popoverHelpStep = 0">关闭</el-button>
+                <el-button type="info" size="small" @click="popoverHelpStep--">上一个</el-button>
               </footer>
             </template>
           </el-popover>
@@ -140,6 +155,7 @@ import {
   Iphone as IphonIcon,
   Refresh as RefreshIcon,
   Share as ShareIcon,
+  MagicStick as MagicStickIcon,
   ArrowUp as ArrowUpIcon,
   ArrowDown as ArrowDownIcon
 } from '@element-plus/icons-vue'
@@ -148,7 +164,7 @@ import useNoSleepStore from '../store/no-sleep.ts'
 import useRoomStore from '../store/room.ts'
 
 const emit = defineEmits<{
-  (e: 'click', name: 'audioTest' | 'playerManage' | 'resetStrands' | 'share'): void,
+  (e: 'click', name: 'audioTest' | 'playerManage' | 'resetStrands' | 'share' | 'customFirecracker'): void,
 }>()
 
 const roomStore = useRoomStore()
@@ -210,7 +226,7 @@ const showPopoverHelp = () => {
 
 .collapse-enter-to,
 .collapse-leave-from {
-  height: 242px;
+  height: 294px;
   margin-top: 10px;
 }
 

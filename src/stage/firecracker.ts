@@ -2,9 +2,12 @@ import {Element, Group, Image, BezierCurve, Circle, Star, vector} from 'zrender'
 import firecrackerBodyImage from '../assets/firecracker-body.svg'
 import firecrackerBoomNormalAudio from '../assets/firecracker-boom-normal.mp3'
 import firecrackerBoomBigAudio from '../assets/firecracker-boom-big.mp3'
+import {clampValue, firecrackerIntensity} from '../utils/custom-firecracker.ts'
 
 const BOODY_LIFE = 200
 const BLASTING_FUSE_SPEED = 200 / 1000
+const CUSTOM_BODY_SIZE = 80
+const CUSTOM_BODY_Y = 24
 const PARTICLE_COUNT_MIN = 80
 const PARTICLE_COUNT_MAX = 100
 const PARTICLE_X_MIN = -25
@@ -26,10 +29,22 @@ const PARTICLE_V_MIN = 250 / 1000
 const PARTICLE_V_MAX = 250 / 1000
 const PARTICLE_AY = 500 / 1000000
 
+export interface FirecrackerAppearance {
+    custom: boolean
+    image: string
+    scale: number
+    tntEquivalent: number
+}
+
+export function classicFirecrackerAppearance(): FirecrackerAppearance {
+    return {custom: false, image: firecrackerBodyImage, scale: 1, tntEquivalent: 0}
+}
+
 export default class Firecracker {
     private disposed: boolean
     private ignited: boolean
     private size: FirecrackerSize
+    private appearance: FirecrackerAppearance
     private container: Group
     private body: Image
     private blastingFuse: BezierCurve
@@ -37,14 +52,12 @@ export default class Firecracker {
     private particleEffects: ParticleEffects
     private audioPlayer: HTMLAudioElement
 
-    constructor(size: FirecrackerSize = 'normal') {
+    constructor(size: FirecrackerSize = 'normal', appearance: FirecrackerAppearance = classicFirecrackerAppearance()) {
         this.disposed = false
         this.ignited = false
         this.size = size
-        this.container = new Group({
-            scaleX: this.size === 'normal' ? 1 : 1.5,
-            scaleY: this.size === 'normal' ? 1 : 1.5
-        })
+        this.appearance = {...appearance}
+        this.container = new Group()
         this.body = new Image({
             style: {
                 image: firecrackerBodyImage,
@@ -86,7 +99,65 @@ export default class Firecracker {
         this.particleEffects = new ParticleEffects()
         this.container.add(this.particleEffects.getContainer())
         this.audioPlayer = new Audio()
-        this.audioPlayer.src = this.size === 'normal' ? firecrackerBoomNormalAudio : firecrackerBoomBigAudio
+        this.applyBodyStyle()
+        this.applyAudio()
+    }
+
+    private effectiveScale(): number {
+        return this.appearance.custom ? this.appearance.scale : (this.size === 'normal' ? 1 : 1.5)
+    }
+
+    private explosionIntensity(): number {
+        return this.appearance.custom ? firecrackerIntensity(this.appearance.tntEquivalent) : 1
+    }
+
+    private usesBigAudio(): boolean {
+        return this.appearance.custom ? this.appearance.tntEquivalent >= 0.5 : this.size !== 'normal'
+    }
+
+    private applyBodyStyle() {
+        if (this.appearance.custom) {
+            this.body.setStyle({
+                image: this.appearance.image || firecrackerBodyImage,
+                x: -CUSTOM_BODY_SIZE / 2,
+                y: CUSTOM_BODY_Y,
+                width: CUSTOM_BODY_SIZE,
+                height: CUSTOM_BODY_SIZE
+            })
+        } else {
+            this.body.setStyle({
+                image: firecrackerBodyImage,
+                x: -25,
+                y: 28,
+                width: 50,
+                height: 150
+            })
+        }
+        const scale = this.effectiveScale()
+        this.container.attr({
+            scaleX: scale,
+            scaleY: scale
+        })
+    }
+
+    private applyAudio() {
+        this.audioPlayer.pause()
+        this.audioPlayer.currentTime = 0
+        this.audioPlayer.src = this.usesBigAudio() ? firecrackerBoomBigAudio : firecrackerBoomNormalAudio
+        this.audioPlayer.volume = this.appearance.custom
+            ? clampValue(0.35 + 0.2 * this.explosionIntensity(), 0.35, 1)
+            : 1
+    }
+
+    setAppearance(appearance: FirecrackerAppearance) {
+        if (this.disposed) {
+            return
+        }
+        this.appearance = {...appearance}
+        this.applyBodyStyle()
+        if (!this.ignited) {
+            this.applyAudio()
+        }
     }
 
     ignite() {
@@ -124,7 +195,16 @@ export default class Firecracker {
                 }, {
                     duration: BOODY_LIFE
                 })
-                this.particleEffects.play()
+                const intensity = this.explosionIntensity()
+                if (this.appearance.custom) {
+                    this.particleEffects.play(intensity, 0, CUSTOM_BODY_Y + CUSTOM_BODY_SIZE / 2, CUSTOM_BODY_SIZE / 2, CUSTOM_BODY_SIZE / 2)
+                } else {
+                    this.particleEffects.play(intensity)
+                }
+                this.audioPlayer.currentTime = 0
+                this.audioPlayer.volume = this.appearance.custom
+                    ? clampValue(0.35 + 0.2 * intensity, 0.35, 1)
+                    : 1
                 this.audioPlayer.play()
             }
         })
@@ -151,7 +231,7 @@ export default class Firecracker {
         this.audioPlayer.currentTime = 0
     }
 
-    reset(size?: FirecrackerSize) {
+    reset(size?: FirecrackerSize, appearance?: FirecrackerAppearance) {
         if (this.disposed) {
             return
         }
@@ -159,14 +239,14 @@ export default class Firecracker {
         if (size) {
             this.size = size
         }
-        this.container.attr({
-            scaleX: this.size === 'normal' ? 1 : 1.5,
-            scaleY: this.size === 'normal' ? 1 : 1.5
-        })
+        if (appearance) {
+            this.appearance = {...appearance}
+        }
         this.body.stopAnimation()
         this.body.setStyle({
             opacity: 1
         })
+        this.applyBodyStyle()
         this.blastingFuse.stopAnimation()
         this.blastingFuse.setShape({
             percent: 1
@@ -179,9 +259,7 @@ export default class Firecracker {
             invisible: true
         })
         this.particleEffects.reset()
-        this.audioPlayer.pause()
-        this.audioPlayer.currentTime = 0
-        this.audioPlayer.src = this.size === 'normal' ? firecrackerBoomNormalAudio : firecrackerBoomBigAudio
+        this.applyAudio()
     }
 
     dispose() {
@@ -213,26 +291,30 @@ class ParticleEffects {
         this.container = new Group()
     }
 
-    play() {
-        const particleGlobalCenter = this.container.transformCoordToGlobal(PARTICLE_CENTER[0], PARTICLE_CENTER[1])
+    play(intensity = 1, centerX = PARTICLE_CENTER[0], centerY = PARTICLE_CENTER[1], halfWidth = (PARTICLE_X_MAX - PARTICLE_X_MIN) / 2, halfHeight = (PARTICLE_Y_MAX - PARTICLE_Y_MIN) / 2) {
+        const safeIntensity = clampValue(intensity, 0.45, 4)
+        const velocityScale = Math.sqrt(safeIntensity)
+        const sizeScale = Math.pow(safeIntensity, 0.35)
+        const lifeScale = Math.pow(safeIntensity, 0.2)
+        const particleGlobalCenter = this.container.transformCoordToGlobal(centerX, centerY)
         const particleGlobalAY = PARTICLE_AY * this.container.getGlobalScale()[1]
-        const particleCount = Math.floor(Math.random() * (PARTICLE_COUNT_MAX - PARTICLE_COUNT_MIN + 1)) + PARTICLE_COUNT_MIN
+        const particleCount = Math.min(480, Math.max(1, Math.floor((Math.random() * (PARTICLE_COUNT_MAX - PARTICLE_COUNT_MIN + 1) + PARTICLE_COUNT_MIN) * safeIntensity)))
         for (let i = 0; i < particleCount; i++) {
             const particlePosition = [
-                Math.random() * (PARTICLE_X_MAX - PARTICLE_X_MIN + 1) + PARTICLE_X_MIN,
-                Math.random() * (PARTICLE_Y_MAX - PARTICLE_Y_MIN + 1) + PARTICLE_Y_MIN
+                centerX - halfWidth + Math.random() * (halfWidth * 2 + 1),
+                centerY - halfHeight + Math.random() * (halfHeight * 2 + 1)
             ]
             const particleGlobalPosition = this.container.transformCoordToGlobal(particlePosition[0], particlePosition[1])
-            const particleSize = Math.random() * (PARTICLE_SIZE_MAX - PARTICLE_SIZE_MIN) + PARTICLE_SIZE_MIN
+            const particleSize = (Math.random() * (PARTICLE_SIZE_MAX - PARTICLE_SIZE_MIN) + PARTICLE_SIZE_MIN) * sizeScale
             const particleColorHue = Math.floor(Math.random() * (PARTICLE_COLOR_HUE_MAX - PARTICLE_COLOR_HUE_MIN + 1)) + PARTICLE_COLOR_HUE_MIN
             const particleColorSaturation = Math.floor(Math.random() * (PARTICLE_COLOR_SATURATION_MAX - PARTICLE_COLOR_SATURATION_MIN + 1)) + PARTICLE_COLOR_SATURATION_MIN
             const particleColorLightness = Math.floor(Math.random() * (PARTICLE_COLOR_LIGHTNESS_MAX - PARTICLE_COLOR_LIGHTNESS_MIN + 1)) + PARTICLE_COLOR_LIGHTNESS_MIN
             const particleColor = `hsl(${particleColorHue},${particleColorSaturation}%,${particleColorLightness}%)`
-            const particleLife = Math.floor(Math.random() * (PARTICLE_LIFE_MAX - PARTICLE_LIFE_MIN + 1)) + PARTICLE_LIFE_MIN
+            const particleLife = Math.floor((Math.random() * (PARTICLE_LIFE_MAX - PARTICLE_LIFE_MIN + 1) + PARTICLE_LIFE_MIN) * lifeScale)
             const particleGlobalV = [0, 0]
             vector.sub(particleGlobalV, particleGlobalPosition, particleGlobalCenter)
             vector.normalize(particleGlobalV, particleGlobalV)
-            vector.scale(particleGlobalV, particleGlobalV, Math.random() * (PARTICLE_V_MAX - PARTICLE_V_MIN) + PARTICLE_V_MIN)
+            vector.scale(particleGlobalV, particleGlobalV, (Math.random() * (PARTICLE_V_MAX - PARTICLE_V_MIN) + PARTICLE_V_MIN) * velocityScale)
             vector.mul(particleGlobalV, particleGlobalV, this.container.getGlobalScale())
 
             const particle = new Circle({

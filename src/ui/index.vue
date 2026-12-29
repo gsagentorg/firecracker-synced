@@ -22,6 +22,10 @@
              destroy-on-close>
     <players-manage/>
   </el-dialog>
+  <el-dialog title="自定义鞭炮" append-to-body v-model="showCustomFirecrackerDialog"
+             style="width: 760px; max-width: 100%" destroy-on-close>
+    <custom-firecracker/>
+  </el-dialog>
   <el-dialog title="分享" append-to-body style="width: 300px; max-width: 100%" v-model="showShareDialog">
     <share/>
   </el-dialog>
@@ -41,6 +45,7 @@ import {storeToRefs} from 'pinia'
 import {ElLoading} from 'element-plus'
 import uiMenu from './menu.vue'
 import PlayersManage from './players-manage.vue'
+import CustomFirecracker from './custom-firecracker.vue'
 import Share from './share.vue'
 import Login from './login.vue'
 import useAuthenticationStore from '../store/authentication.ts'
@@ -66,6 +71,7 @@ const onSyncLogout = () => {
 }
 
 const showPlayersManageDialog = ref(false)
+const showCustomFirecrackerDialog = ref(false)
 const showShareDialog = ref(false)
 const showReconnectDialog = ref(false)
 const showLoginDialog = ref(false)
@@ -87,6 +93,9 @@ const onMenuClick = (name: string) => {
       break
     case 'share':
       showShareDialog.value = true
+      break
+    case 'customFirecracker':
+      showCustomFirecrackerDialog.value = true
   }
 }
 
@@ -97,6 +106,7 @@ const reconnect = () => {
 watch(connectionStatus, (value) => {
   if (value === 'unconnected') {
     showPlayersManageDialog.value = false
+    showCustomFirecrackerDialog.value = false
     showShareDialog.value = false
     showReconnectDialog.value = authenticated.value;
   } else if (value === 'connected') {

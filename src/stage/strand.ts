@@ -1,5 +1,6 @@
 import {Element, Group, Line, Star} from 'zrender'
 import Firecracker from './firecracker.ts'
+import {classicFirecrackerAppearance, type FirecrackerAppearance} from './firecracker.ts'
 import {StrandType} from '../model.ts'
 
 const UNIT_LENGTH = 25
@@ -8,6 +9,7 @@ const BIG_FIRECRACKER_COUNT = 6
 export default class Strand {
     private disposed: boolean
     private type: StrandType
+    private appearance: FirecrackerAppearance
     private ignited: boolean
     private percent: number
     private container: Group
@@ -16,9 +18,10 @@ export default class Strand {
     private blastingFuse: Line
     private spark: Star
 
-    constructor(type: StrandType) {
+    constructor(type: StrandType, appearance: FirecrackerAppearance = classicFirecrackerAppearance()) {
         this.disposed = false
         this.type = type
+        this.appearance = {...appearance}
         const {firecrackersCount, firecrackersOffset, blastingFuseLength} = attributesForType(type)
         this.ignited = false
         this.percent = 0
@@ -27,7 +30,7 @@ export default class Strand {
         this.container.add(this.fireCrackersContainer)
         this.firecrackers = new Array<Firecracker>()
         for (let i = 0; i < firecrackersCount; i++) {
-            const firecracker = new Firecracker(((this.type === 'single' || this.type === 'last') && i < BIG_FIRECRACKER_COUNT) ? 'big' : 'normal')
+            const firecracker = new Firecracker(((this.type === 'single' || this.type === 'last') && i < BIG_FIRECRACKER_COUNT) ? 'big' : 'normal', this.appearance)
             firecracker.getContainer().attr({
                 y: (i + firecrackersOffset) * UNIT_LENGTH,
                 rotation: Math.abs(i - firecrackersOffset) % 2 === 0 ? -0.9 : 0.9
@@ -132,6 +135,16 @@ export default class Strand {
         })
     }
 
+    setAppearance(appearance: FirecrackerAppearance) {
+        if (this.disposed) {
+            return
+        }
+        this.appearance = {...appearance}
+        for (const firecracker of this.firecrackers) {
+            firecracker.setAppearance(this.appearance)
+        }
+    }
+
     reset(type?: StrandType) {
         if (this.disposed) {
             return
@@ -152,9 +165,9 @@ export default class Strand {
             let firecracker: Firecracker
             if (i < this.firecrackers.length) {
                 firecracker = this.firecrackers[i]
-                firecracker.reset(((this.type === 'single' || this.type === 'last') && i < BIG_FIRECRACKER_COUNT) ? 'big' : 'normal')
+                firecracker.reset(((this.type === 'single' || this.type === 'last') && i < BIG_FIRECRACKER_COUNT) ? 'big' : 'normal', this.appearance)
             } else {
-                firecracker = new Firecracker(((this.type === 'single' || this.type === 'last') && i < BIG_FIRECRACKER_COUNT) ? 'big' : 'normal')
+                firecracker = new Firecracker(((this.type === 'single' || this.type === 'last') && i < BIG_FIRECRACKER_COUNT) ? 'big' : 'normal', this.appearance)
                 this.fireCrackersContainer.add(firecracker.getContainer())
             }
             firecracker.getContainer().attr({

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="gasCyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd08a"/>
+      <stop offset="0.45" stop-color="#f07a3a"/>
+      <stop offset="1" stop-color="#a12d14"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="29" ry="6" fill="#000" opacity="0.22"/>
+  <path d="M44 33 Q44 21 60 21 Q76 21 76 33 L76 39 L44 39 Z" fill="#c8cdd4" stroke="#3a3f46" stroke-width="2"/>
+  <rect x="55" y="9" width="10" height="14" rx="2" fill="#9aa1ab" stroke="#3a3f46" stroke-width="2"/>
+  <rect x="51" y="5" width="18" height="7" rx="3.5" fill="#5c636d" stroke="#3a3f46" stroke-width="1.5"/>
+  <path d="M34 50 Q34 37 47 37 L73 37 Q86 37 86 50 L86 90 Q86 103 73 103 L47 103 Q34 103 34 90 Z" fill="url(#gasCyl)" stroke="#5a1c0e" stroke-width="2"/>
+  <path d="M34 53 Q60 60 86 53" fill="none" stroke="#ffe4a8" stroke-width="2" opacity="0.55"/>
+  <rect x="41" y="62" width="38" height="21" rx="3" fill="#fff3d6" stroke="#5a1c0e" stroke-width="1.5"/>
+  <text x="60" y="77" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#7a2410">燃气</text>
+  <path d="M60 37 C72 24 82 27 91 18" fill="none" stroke="#3a3f46" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="91" cy="18" r="3" fill="#3a3f46"/>
+</svg>
