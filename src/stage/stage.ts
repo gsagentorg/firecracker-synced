@@ -2,6 +2,7 @@ import {init as zrenderInit, registerPainter, ZRenderType, Group} from 'zrender'
 import CanvasPainter from 'zrender/lib/canvas/Painter'
 import Strand from './strand.ts'
 import Match from './match.ts'
+import {classicFirecrackerAppearance, type FirecrackerAppearance} from './firecracker.ts'
 import EventDispatcher from '../utils/event-dispatcher.ts'
 import {StrandType} from '../model.ts'
 
@@ -10,6 +11,8 @@ registerPainter('canvas', CanvasPainter)
 export default class Stage {
     private disposed: boolean
     private strandType: StrandType | null
+    private appearance: FirecrackerAppearance
+    private appearanceKey: string
     private zrender: ZRenderType
     private container: Group
     private strand: Strand
@@ -18,9 +21,11 @@ export default class Stage {
     private strandCatchFireEventDispatcher: EventDispatcher<void>
 
     constructor(props: StageProps) {
-        const {canvas, width, height, strandType} = props
+        const {canvas, width, height, strandType, appearance} = props
         this.disposed = false
         this.strandType = strandType
+        this.appearance = appearance ? {...appearance} : classicFirecrackerAppearance()
+        this.appearanceKey = JSON.stringify(this.appearance)
         this.zrender = zrenderInit(canvas, {
             width,
             height
@@ -31,7 +36,7 @@ export default class Stage {
             scaleY: height / 1250
         })
         this.zrender.add(this.container)
-        this.strand = new Strand(strandType)
+        this.strand = new Strand(strandType, this.appearance)
         const strandContainer = this.strand.getContainer()
         strandContainer.attr({
             silent: true
@@ -109,6 +114,19 @@ export default class Stage {
             clearTimeout(this.strandCatchFireTimeout)
             this.strandCatchFireTimeout = null
         }
+    }
+
+    setAppearance(appearance: FirecrackerAppearance) {
+        if (this.disposed) {
+            return
+        }
+        const key = JSON.stringify(appearance)
+        if (key === this.appearanceKey) {
+            return
+        }
+        this.appearance = {...appearance}
+        this.appearanceKey = key
+        this.strand.setAppearance(this.appearance)
     }
 
     strandForwardToLast() {
@@ -196,7 +214,8 @@ interface StageProps {
     canvas: HTMLCanvasElement,
     width: number,
     height: number,
-    strandType: StrandType
+    strandType: StrandType,
+    appearance?: FirecrackerAppearance
 }
 
 function isPointInTriangle(px: number, py: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number): boolean {

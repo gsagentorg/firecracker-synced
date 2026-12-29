@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="c4Body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8d9f58"/>
+      <stop offset="1" stop-color="#49562c"/>
+    </linearGradient>
+    <linearGradient id="c4Top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c1d08a"/>
+      <stop offset="1" stop-color="#8d9f58"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="105" rx="40" ry="7" fill="#000" opacity="0.22"/>
+  <polygon points="18,42 36,26 102,26 84,42" fill="url(#c4Top)" stroke="#2d3519" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="18" y="42" width="66" height="54" rx="4" fill="url(#c4Body)" stroke="#2d3519" stroke-width="2"/>
+  <polygon points="84,42 102,26 102,80 84,96" fill="#3d4926" stroke="#2d3519" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="18" y="56" width="66" height="23" fill="#1b1f12" opacity="0.9"/>
+  <text x="51" y="74" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="19" font-weight="900" fill="#f4f1c9" letter-spacing="1">C4</text>
+  <rect x="18" y="42" width="10" height="54" fill="#dbe8b4" opacity="0.18"/>
+  <circle cx="70" cy="85" r="3" fill="#e04433" stroke="#2d3519" stroke-width="1.5"/>
+  <path d="M70 85 C79 91 86 83 94 89" fill="none" stroke="#e04433" stroke-width="1.6"/>
+  <path d="M70 85 C78 96 88 94 98 98" fill="none" stroke="#222" stroke-width="1.3"/>
+</svg>
